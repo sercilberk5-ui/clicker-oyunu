@@ -1,0 +1,30 @@
+name: Godot Android APK
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:3.5.2
+    steps:
+      - name: Dosyalari Al
+        uses: actions/checkout@v4
+
+      - name: Klasorleri Hazirla
+        run: |
+          mkdir -v -p ~/.local/share/godot/templates
+          mv /root/.local/share/godot/templates/3.5.2.stable ~/.local/share/godot/templates/3.5.2.stable
+          mkdir -v -p build/android
+
+      - name: APK Olustur
+        run: godot -v --export-debug "Android" build/android/oyunum.apk
+
+      - name: APK Yukle
+        uses: actions/upload-artifact@v4
+        with:
+          name: oyunum-apk
+          path: build/android/oyunum.apk
